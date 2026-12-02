@@ -6,11 +6,11 @@
 
 ## Read this in your language
 
-- **English (primary):** this page, [the full game overview](GAME_OVERVIEW.md), and [game design reference](docs/GAME_DESIGN.md)
+- **English (primary):** this page, [the full game overview](GAME_OVERVIEW.md), [game design reference](docs/GAME_DESIGN.md), and [Linux/Windows export guide](docs/EXPORTING.md)
 - [Deutsch](README.de.md) · [Ausführliche Spielübersicht](GAME_OVERVIEW.de.md) · [Spieldesign](docs/GAME_DESIGN.de.md)
 - [Русский](README.ru.md) · [Полный обзор игры](GAME_OVERVIEW.ru.md) · [Дизайн игры](docs/GAME_DESIGN.ru.md)
 
-English is the canonical project documentation. The German and Russian pages are maintained translations; when they differ, use the English version as the reference.
+English is the canonical project documentation. The German and Russian pages are maintained translations; when they differ, use the English version as the reference. Export build instructions: [English](docs/EXPORTING.md) · [Deutsch](docs/EXPORTING.de.md) · [Русский](docs/EXPORTING.ru.md).
 
 ## What is in the prototype
 

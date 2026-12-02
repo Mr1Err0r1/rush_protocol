@@ -6,11 +6,11 @@
 
 ## Документация на других языках
 
-- [English (primary)](README.md) · [Full game overview](GAME_OVERVIEW.md) · [Game design](docs/GAME_DESIGN.md)
+- [English (primary)](README.md) · [Full game overview](GAME_OVERVIEW.md) · [Game design](docs/GAME_DESIGN.md) · [Linux/Windows export guide](docs/EXPORTING.md)
 - [Deutsch](README.de.md) · [Ausführliche Spielübersicht](GAME_OVERVIEW.de.md) · [Spieldesign](docs/GAME_DESIGN.de.md)
 - **Русский (эта страница)** · [Полный обзор игры](GAME_OVERVIEW.ru.md) · [Дизайн игры](docs/GAME_DESIGN.ru.md)
 
-Английский — основная версия документации проекта. Немецкий и русский тексты являются переводами; при расхождениях ориентируйтесь на английскую версию.
+Английский — основная версия документации проекта. Немецкий и русский тексты являются переводами; при расхождениях ориентируйтесь на английскую версию. Инструкции по экспорту: [English](docs/EXPORTING.md) · [Deutsch](docs/EXPORTING.de.md) · [Русский](docs/EXPORTING.ru.md).
 
 ## Что уже есть в прототипе
 

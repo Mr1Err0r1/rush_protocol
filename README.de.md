@@ -6,11 +6,11 @@
 
 ## In deiner Sprache lesen
 
-- [English (primary)](README.md) · [Full game overview](GAME_OVERVIEW.md) · [Game design](docs/GAME_DESIGN.md)
+- [English (primary)](README.md) · [Full game overview](GAME_OVERVIEW.md) · [Game design](docs/GAME_DESIGN.md) · [Linux/Windows export guide](docs/EXPORTING.md)
 - **Deutsch (diese Seite)** · [Ausführliche Spielübersicht](GAME_OVERVIEW.de.md) · [Spieldesign](docs/GAME_DESIGN.de.md)
 - [Русский](README.ru.md) · [Полный обзор игры](GAME_OVERVIEW.ru.md) · [Дизайн игры](docs/GAME_DESIGN.ru.md)
 
-Englisch ist die maßgebliche Projektdokumentation. Die deutsche und russische Fassung sind Übersetzungen; bei Abweichungen gilt die englische Version.
+Englisch ist die maßgebliche Projektdokumentation. Die deutsche und russische Fassung sind Übersetzungen; bei Abweichungen gilt die englische Version. Exportanleitungen: [English](docs/EXPORTING.md) · [Deutsch](docs/EXPORTING.de.md) · [Русский](docs/EXPORTING.ru.md).
 
 ## Was der Prototyp enthält
 
