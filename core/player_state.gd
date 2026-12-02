@@ -49,6 +49,8 @@ var item_use_counts: Dictionary = {}
 
 ## Welche Items wurden erfolgreich reingeschmuggelt (vs. wurden konfisziert)
 var smuggled_items: Array[StringName] = []
+## True when the player explicitly confirms their loadout, including an empty one.
+var loadout_confirmed: bool = false
 
 # ── Position & Zonen ──────────────────────────────────────────────────────────
 var current_zone: String = "entrance"
@@ -206,8 +208,9 @@ func to_dict() -> Dictionary:
 		"suspicion": suspicion, "heat": heat,
 		"influence": influence, "chips": chips,
 		"active_statuses": active_statuses.duplicate(true),
-		"inventory": inventory.duplicate(),
-		"smuggled_items": Array(smuggled_items),
+			"inventory": inventory.duplicate(),
+			"smuggled_items": Array(smuggled_items),
+			"loadout_confirmed": loadout_confirmed,
 		"current_zone": current_zone,
 		"has_vault_key": has_vault_key,
 		"is_eliminated": is_eliminated,
@@ -235,6 +238,7 @@ static func from_dict(d: Dictionary) -> PlayerState:
 	s.inventory      = d.get("inventory", {}).duplicate()
 	for item_id in d.get("smuggled_items", []):
 		s.smuggled_items.append(StringName(item_id))
+	s.loadout_confirmed = d.get("loadout_confirmed", not s.smuggled_items.is_empty())
 	s.current_zone   = d.get("current_zone", "entrance")
 	s.has_vault_key  = d.get("has_vault_key", false)
 	s.is_eliminated  = d.get("is_eliminated", false)

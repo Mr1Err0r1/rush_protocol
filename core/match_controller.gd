@@ -65,6 +65,7 @@ func initialize(configs: Array[Dictionary], cfg: Dictionary) -> void:
 	match_config = cfg
 	_states.clear()
 	_turn_order.clear()
+	current_phase = Phase.CHARACTER_SELECT
 
 	for c in configs:
 		var state := PlayerState.new()
@@ -79,10 +80,29 @@ func initialize(configs: Array[Dictionary], cfg: Dictionary) -> void:
 		_states[state.player_id] = state
 		_turn_order.append(state.player_id)
 		EventBus.player_registered.emit(state.player_id, state.to_dict())
+		if state.is_ai:
+			_select_ai_character(state, c, cfg)
+			_ai_auto_loadout(state)
 
 	risk_controller.setup_from_config(match_config)
-	current_phase = Phase.CHARACTER_SELECT
 	EventBus.phase_changed.emit("CHARACTER_SELECT")
+
+
+func _select_ai_character(state: PlayerState, player_config: Dictionary, cfg: Dictionary) -> void:
+	var requested_id := StringName(player_config.get(
+		"character_class_id", cfg.get("ai_character_class_id", "mafia_capo")
+	))
+	if not _char_classes.has(requested_id):
+		var available_ids: Array[StringName] = []
+		for class_id in _char_classes.keys():
+			available_ids.append(StringName(class_id))
+		available_ids.sort()
+		if available_ids.is_empty():
+			push_warning("Solo AI could not select a character: no character classes are available.")
+			return
+		requested_id = available_ids[0]
+	if not select_character(state.player_id, requested_id, "m"):
+		push_warning("Solo AI could not select character class '%s'." % requested_id)
 
 
 # ── Charakter-Auswahl ─────────────────────────────────────────────────────────
@@ -141,6 +161,7 @@ func confirm_loadout(player_id: int, item_ids: Array[StringName]) -> bool:
 		count += 1
 
 	state.smuggled_items = all_items
+	state.loadout_confirmed = true
 	for iid in all_items:
 		state.add_item(iid)
 
@@ -154,7 +175,7 @@ func _check_all_loadouts_confirmed() -> void:
 	for state in _states.values():
 		if state.char_class_id == &"":
 			return   # Noch nicht alle ausgewählt
-		if state.smuggled_items.is_empty() and not state.is_ai:
+		if not state.loadout_confirmed:
 			return
 	_start_entry_phase()
 
@@ -685,6 +706,7 @@ func _ai_auto_loadout(state: PlayerState) -> void:
 	smuggleable.shuffle()
 	var slots := char_class.smuggle_slots
 	state.smuggled_items.clear()
+	state.loadout_confirmed = true
 	for gid in char_class.guaranteed_items:
 		state.smuggled_items.append(gid)
 		state.add_item(gid)

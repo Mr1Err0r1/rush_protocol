@@ -134,6 +134,7 @@ const _T: Dictionary = {
 		"character.smuggle_slots": {"de": "Schmuggel-Slots: %d", "en": "Smuggling slots: %d", "ru": "Слотов контрабанды: %d"},
 		"character.item_slot": {"de": "+ Item %d wählen", "en": "+ Choose item %d", "ru": "+ Выбрать предмет %d"},
 		"character.confirmed_wait": {"de": "Bestätigt — warte auf andere Spieler...", "en": "Confirmed — waiting for other players...", "ru": "Подтверждено — ожидание других игроков..."},
+		"character.confirmed_solo": {"de": "Bestätigt — die KI bereitet sich vor...", "en": "Confirmed — the AI is preparing...", "ru": "Подтверждено — ИИ готовится..."},
 		"character.stats_health": {"de": "❤ Leben", "en": "❤ Health", "ru": "❤ Здоровье"},
 		"character.stats_suspicion": {"de": "👁 Misstrauen", "en": "👁 Suspicion", "ru": "👁 Подозрение"},
 		"character.stats_influence": {"de": "🎩 Einfluss", "en": "🎩 Influence", "ru": "🎩 Влияние"},

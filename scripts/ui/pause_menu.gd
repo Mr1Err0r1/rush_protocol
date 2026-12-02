@@ -10,7 +10,7 @@ class_name PauseMenu
 ##   Steuerungsseite → zurück zur Hauptseite
 ##   Rebind aktiv    → Rebind abbrechen (KeyBindingsPanel konsumiert Event)
 
-const KeyBindingsPanel = preload("res://scripts/ui/key_bindings_panel.gd")
+const KEY_BINDINGS_PANEL_SCRIPT = preload("res://scripts/ui/key_bindings_panel.gd")
 
 # ── Farben ────────────────────────────────────────────────────────────────────
 const C_OVERLAY    := Color(0.04, 0.03, 0.05, 0.88)
@@ -206,7 +206,7 @@ func _build_ctrl_page() -> Control:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
 
-	_kbp = KeyBindingsPanel.new()
+	_kbp = KEY_BINDINGS_PANEL_SCRIPT.new()
 	_kbp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_kbp)
 
