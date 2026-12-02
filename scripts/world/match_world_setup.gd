@@ -121,19 +121,50 @@ func _play_loading_transition() -> void:
 	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	fade.mouse_filter = Control.MOUSE_FILTER_STOP
 
+	var title := Label.new()
+	title.text = "BLACKGLASS CASINO  ·  PRIVATE ACCESS"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	title.position = Vector2(-300, -22)
+	title.size = Vector2(600, 44)
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color("#e8c879"))
+	title.modulate.a = 0.0
+
+	var top_bar := ColorRect.new()
+	top_bar.color = Color.BLACK
+	top_bar.anchor_right = 1.0
+	top_bar.offset_bottom = 0.0
+	var bottom_bar := ColorRect.new()
+	bottom_bar.color = Color.BLACK
+	bottom_bar.anchor_top = 1.0
+	bottom_bar.anchor_right = 1.0
+	bottom_bar.offset_top = 0.0
+	bottom_bar.offset_bottom = 0.0
+
 	var layer := CanvasLayer.new()
 	layer.layer = 200
 	layer.add_child(fade)
+	layer.add_child(top_bar)
+	layer.add_child(bottom_bar)
+	layer.add_child(title)
 	add_child(layer)
 
 	var tw_in := create_tween()
 	tw_in.tween_property(fade, "color:a", 1.0, 0.25)
+	tw_in.parallel().tween_property(top_bar, "offset_bottom", 42.0, 0.28)
+	tw_in.parallel().tween_property(bottom_bar, "offset_top", -42.0, 0.28)
+	tw_in.parallel().tween_property(title, "modulate:a", 1.0, 0.35).set_delay(0.12)
 	await tw_in.finished
 
 	await get_tree().create_timer(0.35).timeout
 
 	var tw_out := create_tween()
 	tw_out.tween_property(fade, "color:a", 0.0, 0.35)
+	tw_out.parallel().tween_property(title, "modulate:a", 0.0, 0.18)
+	tw_out.parallel().tween_property(top_bar, "offset_bottom", 0.0, 0.35)
+	tw_out.parallel().tween_property(bottom_bar, "offset_top", 0.0, 0.35)
 	await tw_out.finished
 
 	layer.queue_free()
