@@ -1,0 +1,2 @@
+# Upstream plugin demonstrations are documentation/examples, not game resources.
+# Keep the files in the repository but exclude them from project import and exports.
