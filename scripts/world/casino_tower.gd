@@ -78,15 +78,15 @@ func _add_platform(parent: Node3D, floor_index: int) -> void:
 	slab.add_child(collision)
 
 func _add_sign(parent: Node3D, floor_index: int) -> void:
-	var sign := Label3D.new()
-	sign.name = "FloorSign"
-	sign.text = FLOOR_NAMES[floor_index]
-	sign.font_size = 64
-	sign.outline_size = 10
-	sign.modulate = Color("#fff0c8")
-	sign.position = Vector3(0, 3.0, -10.5)
-	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	parent.add_child(sign)
+	var floor_sign := Label3D.new()
+	floor_sign.name = "FloorSign"
+	floor_sign.text = FLOOR_NAMES[floor_index]
+	floor_sign.font_size = 64
+	floor_sign.outline_size = 10
+	floor_sign.modulate = Color("#fff0c8")
+	floor_sign.position = Vector3(0, 3.0, -10.5)
+	floor_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	parent.add_child(floor_sign)
 	var accent := OmniLight3D.new()
 	accent.name = "FloorAccentLight"
 	accent.position = Vector3(0, 4.2, -9.0)

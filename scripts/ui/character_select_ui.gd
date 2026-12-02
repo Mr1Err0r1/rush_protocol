@@ -315,7 +315,8 @@ func _on_confirm_pressed() -> void:
 		return
 
 	confirm_btn.disabled = true
-	status_lbl.text      = _ui_text("character.confirmed_wait", "Bestätigt — warte auf andere Spieler...")
+	var wait_key := "character.confirmed_solo" if GameManager.game_mode == GameManager.GameMode.SOLO else "character.confirmed_wait"
+	status_lbl.text      = _ui_text(wait_key, "Bestätigt — warte auf andere Spieler...")
 	EventBus.audio_play_sfx.emit("ui_click")
 	SaveManager.set_last_character(_selected_class_id)
 

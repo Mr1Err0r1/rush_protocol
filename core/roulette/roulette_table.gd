@@ -162,18 +162,18 @@ func shoot(actor_id: int, target_id: int) -> Dictionary:
 		_remove(target_id)
 
 	var keeps_turn := (target_id == actor_id and not live and not killed)
-	var reloaded := false
+	var did_reload := false
 	if not is_over():
 		if chamber.is_empty():
 			_reload()
-			reloaded = true
+			did_reload = true
 		if not keeps_turn:
 			_advance_after(actor_id)
 	_check_over()
 
 	return {"ok": true, "shell": shell, "live": live, "damage": damage, "target_id": target_id,
-			"killed": killed, "absorbed": absorbed, "keeps_turn": keeps_turn, "reloaded": reloaded,
-			"over": is_over(), "winner_id": winner_id}
+		"killed": killed, "absorbed": absorbed, "keeps_turn": keeps_turn, "reloaded": did_reload,
+		"over": is_over(), "winner_id": winner_id}
 
 
 # ── Items ─────────────────────────────────────────────────────────────────────
