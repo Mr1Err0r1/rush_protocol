@@ -58,6 +58,20 @@ func _ready() -> void:
 	_setup_input()
 	_find_head_bone.call_deferred()
 	_apply_camera_mode()
+	_fix_imported_model_emission()
+
+
+func _fix_imported_model_emission() -> void:
+	for node in find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+		for surface in mesh_instance.mesh.get_surface_count():
+			var source_material := mesh_instance.get_active_material(surface)
+			if source_material is BaseMaterial3D and source_material.emission_enabled:
+				var lit_material := source_material.duplicate() as BaseMaterial3D
+				lit_material.emission_enabled = false
+				mesh_instance.set_surface_override_material(surface, lit_material)
 
 
 func seat_at(t: Transform3D) -> void:
