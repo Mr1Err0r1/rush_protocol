@@ -24,6 +24,24 @@ jobs:
           chmod +x "$RUNNER_TEMP/godot"
           "$RUNNER_TEMP/godot" --version
 
+      - name: Engine-Version mit Projekt abgleichen
+        run: |
+          project_version=$(sed -n 's/^config\/features=PackedStringArray("\([0-9.]*\)".*/\1/p' project.godot)
+          engine_version=$("$RUNNER_TEMP/godot" --version | sed -n 's/^\([0-9]*\.[0-9]*\).*/\1/p')
+          if [ -z "$project_version" ] || [ -z "$engine_version" ]; then
+            echo "Projekt- oder Godot-Version konnte nicht ermittelt werden."
+            exit 1
+          fi
+          case "$engine_version" in
+            "$project_version"*) echo "Godot $engine_version erfüllt Projektanforderung $project_version." ;;
+            *) echo "Godot $engine_version passt nicht zur Projektanforderung $project_version."; exit 1 ;;
+          esac
+
+      - name: Headless Import- und Szenen-Smoke-Test
+        run: |
+          "$RUNNER_TEMP/godot" --headless --path . --import
+          "$RUNNER_TEMP/godot" --headless --editor --path . --quit
+
       - name: Testsuite verifizieren
         run: |
           test -f tests/run_tests.sh || { echo "tests/run_tests.sh fehlt"; exit 1; }
