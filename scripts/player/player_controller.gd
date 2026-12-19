@@ -186,6 +186,7 @@ func _try_attack() -> void:
 	# --- spawn bullet (einfacher 'muzzle'-Spawn vor Kopf)
 	if BULLET_SCENE:
 		var b: Bullet = BULLET_SCENE.instantiate()
+		b.shooter_id = get_multiplayer_authority()
 		var muzzle_pos := global_transform.origin + (-global_transform.basis.z) * 1.8 + Vector3(0, 1.2, 0)
 		var dir := -global_transform.basis.z
 		b.global_transform.origin = muzzle_pos
