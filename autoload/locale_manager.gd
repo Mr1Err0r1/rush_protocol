@@ -119,6 +119,7 @@ const _T: Dictionary = {
 		"character.back_to_factions": {"de": "← Fraktionen", "en": "← Factions", "ru": "← Фракции"},
 		"character.step_faction": {"de": "SCHRITT 1/2 · FRAKTION WÄHLEN", "en": "STEP 1/2 · CHOOSE FACTION", "ru": "ШАГ 1/2 · ВЫБЕРИТЕ ФРАКЦИЮ"},
 		"character.step_role": {"de": "SCHRITT 2/2 · CHARAKTER WÄHLEN", "en": "STEP 2/2 · CHOOSE CHARACTER", "ru": "ШАГ 2/2 · ВЫБЕРИТЕ ПЕРСОНАЖА"},
+		"character.faction_label": {"de": "Fraktion:", "en": "Faction:", "ru": "Фракция:"},
 		"character.choose_faction": {"de": "Wähle eine Fraktion", "en": "Choose a faction", "ru": "Выберите фракцию"},
 		"character.faction_hint": {"de": "Wähle zuerst deine Seite. Danach siehst du nur die Rollen dieser Fraktion.", "en": "Choose your side first. You will then see only roles from that faction.", "ru": "Сначала выберите сторону. Затем появятся только роли этой фракции."},
 		"character.roles_available": {"de": "Verfügbare Rollen:", "en": "Available roles:", "ru": "Доступные роли:"},

@@ -22,15 +22,31 @@ func _run_tests() -> void:
 	_check(selector._gender_buttons.has("nb"), "The gender selector must include a non-binary option")
 	var faction_labels := {"en": "Intelligence", "de": "Geheimdienst", "ru": "Спецслужбы"}
 	var previous_locale := LocaleManager.current_locale
+	var selected_role: StringName = selector._selected_class_id
+	selector._selected_items[0] = &"coin"
 	for locale in ["en", "de", "ru"]:
 		LocaleManager.current_locale = locale
+		LocaleManager.locale_changed.emit(locale)
 		_check(LocaleManager.translate("character.step_faction") != "character.step_faction",
 			"Faction step label must be translated for " + locale)
 		_check(LocaleManager.translate("character.gender_nb") != "character.gender_nb",
 			"Non-binary label must be translated for " + locale)
 		_check(LocaleManager.translate("character.faction_government") == faction_labels[locale],
 			"Government/intelligence faction label must be localized for " + locale)
+		_check(selector._step_label.text == LocaleManager.translate("character.step_role"),
+			"Visible step label must refresh for " + locale)
+		_check(selector.confirm_btn.text == LocaleManager.translate("character.confirm_start"),
+			"Visible confirmation button must refresh for " + locale)
+		_check(selector.gender_m_btn.text == LocaleManager.translate("character.gender_m"),
+			"Visible gender label must refresh for " + locale)
+		_check(selector.class_lore_lbl.text.begins_with(LocaleManager.translate("character.faction_label")),
+			"Selected-character faction prefix must refresh for " + locale)
+		_check(selector._selected_class_id == selected_role and selector._selected_items[0] == &"coin",
+			"Changing locale must preserve role and selected loadout")
+		_check((selector.loadout_container.get_child(0) as Button).text == LocaleManager.translate("item.coin"),
+			"Selected loadout item name must update for " + locale)
 	LocaleManager.current_locale = previous_locale
+	LocaleManager.locale_changed.emit(previous_locale)
 	print("PASS faction-first onboarding tests")
 	get_tree().quit(0)
 

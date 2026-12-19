@@ -48,6 +48,7 @@ func _ready() -> void:
 	_gender_nb_btn.pressed.connect(_select_gender.bind("nb"))
 	class_list.item_selected.connect(_on_class_selected)
 	_add_wizard_navigation()
+	LocaleManager.locale_changed.connect(_on_locale_changed)
 	_populate_class_list()
 
 
@@ -73,6 +74,46 @@ func _add_wizard_navigation() -> void:
 func _ui_text(key: String, fallback: String) -> String:
 	var translated := LocaleManager.translate(key)
 	return fallback if translated == key else translated
+
+
+func _on_locale_changed(_locale: String = "") -> void:
+	if _step_label == null:
+		return
+	gender_lbl.text = _ui_text("character.gender_label", "Geschlecht:")
+	_back_faction_btn.text = _ui_text("character.back_to_factions", "← Fraktionen")
+	if _selection_step == 0:
+		_step_label.text = _ui_text("character.step_faction", "SCHRITT 1/2 · FRAKTION WÄHLEN")
+		for index in class_list.item_count:
+			class_list.set_item_text(index, _faction_label(StringName(class_list.get_item_metadata(index))))
+		_show_faction_info()
+		return
+
+	_step_label.text = _ui_text("character.step_role", "SCHRITT 2/2 · CHARAKTER WÄHLEN")
+	confirm_btn.text = _ui_text("character.confirm_start", "Bestätigen & Starten")
+	for index in class_list.item_count:
+		var class_id := StringName(class_list.get_item_metadata(index))
+		for character_class in _available_classes:
+			if character_class.class_id == class_id:
+				class_list.set_item_text(index, character_class.display_name)
+				break
+
+	if _selected_class_id == &"":
+		return
+	var saved_items: Array[StringName] = _selected_items.duplicate()
+	for character_class in _available_classes:
+		if character_class.class_id != _selected_class_id:
+			continue
+		_show_class_info(character_class)
+		for index in mini(saved_items.size(), _selected_items.size()):
+			var item_id := saved_items[index]
+			_selected_items[index] = item_id
+			if item_id != &"":
+				var definition := ItemDatabase.get_item(item_id)
+				if definition != null:
+					var item_key := "item." + str(item_id)
+					var item_name := LocaleManager.translate(item_key)
+					(loadout_container.get_child(index) as Button).text = definition.display_name if item_name == item_key else item_name
+		break
 
 
 func _show_faction_info() -> void:
@@ -219,7 +260,7 @@ func _on_class_selected(index: int) -> void:
 
 func _show_class_info(cc: CharacterClass) -> void:
 	class_name_lbl.text = cc.display_name
-	class_lore_lbl.text = "Fraktion: %s\n\n%s" % [_faction_label(cc.faction_id), cc.lore_text]
+	class_lore_lbl.text = "%s %s\n\n%s" % [_ui_text("character.faction_label", "Fraktion:"), _faction_label(cc.faction_id), cc.lore_text]
 	smuggle_label.text  = _ui_text("character.smuggle_slots", "Schmuggel-Slots: %d") % cc.smuggle_slots
 	gender_row.visible = true
 	stats_panel.visible = true
