@@ -45,6 +45,11 @@ const DEFAULT_UI_SCALE         := 1.0
 const DEFAULT_WINDOW_MODE      := 0   # 0=Fenster 1=randlos 2=Vollbild
 const DEFAULT_VSYNC            := true
 const DEFAULT_COLORBLIND_MODE  := 0   # 0=Aus 1=Protanopie 2=Deuteranopie 3=Tritanopie
+const MSAA_VALUES := [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_8X]
+const SCREEN_AA_VALUES := [Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA]
+const SCALING_MODE_VALUES := [Viewport.SCALING_3D_MODE_NEAREST, Viewport.SCALING_3D_MODE_BILINEAR, Viewport.SCALING_3D_MODE_FSR, Viewport.SCALING_3D_MODE_FSR2]
+const RENDER_SCALE_MIN := 0.1
+const RENDER_SCALE_MAX := 2.0
 
 const RESOLUTIONS_BASE: Array[Vector2i] = [
 	Vector2i(1280, 720),
@@ -106,9 +111,15 @@ var ui_scale_value_lbl: Label
 var colorblind_opt: OptionButton
 var subtitles_chk: CheckBox
 var reduce_motion_chk: CheckBox
+var msaa_opt: OptionButton
+var screen_aa_opt: OptionButton
+var scaling_mode_opt: OptionButton
+var render_scale_slider: HSlider
+var render_scale_value_lbl: Label
 var reset_btn: Button
 var dirty_lbl: Label
 var _extra_rows: Array[HBoxContainer] = []
+var _graphics_defaults: Dictionary = {}
 
 var _kbp_button: Button
 var _overlay_header_lbl: Label
@@ -137,6 +148,7 @@ var _colorblind_rect: ColorRect = null
 # ─────────────────────────────────────────────────────────────────────────
 
 func _ready() -> void:
+	_capture_graphics_defaults()
 	_build_resolution_list()
 	_setup_dropdowns()
 	_inject_extra_options()
@@ -156,6 +168,24 @@ func _ready() -> void:
 
 	_snapshot = _snapshot_settings()
 	_set_dirty(false)
+
+
+func _capture_graphics_defaults() -> void:
+	var viewport := get_viewport()
+	_graphics_defaults = {
+		"msaa": int(viewport.msaa_3d),
+		"screen_aa": int(viewport.screen_space_aa),
+		"scaling_mode": int(viewport.scaling_3d_mode),
+		"render_scale": float(viewport.scaling_3d_scale),
+	}
+
+
+func _select_option_id(option: OptionButton, value: int) -> void:
+	for i in option.item_count:
+		if option.get_item_id(i) == value:
+			option.select(i)
+			return
+	option.select(0)
 
 
 func _exit_tree() -> void:
@@ -231,6 +261,13 @@ func _make_value_label() -> Label:
 	return lbl
 
 
+func _add_graphics_options(option: OptionButton, values: Array, keys: Array[String], fallbacks: Array[String]) -> void:
+	for i in values.size():
+		option.add_item(_t(keys[i], fallbacks[i]), int(values[i]))
+		option.set_item_metadata(option.item_count - 1, keys[i])
+	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
 func _inject_extra_options() -> void:
 	var buttons_box: Node = vbox.get_node_or_null("Buttons")
 
@@ -297,6 +334,43 @@ func _inject_extra_options() -> void:
 	vbox.add_child(scale_row)
 	vbox.move_child(scale_row, bright_row.get_index() + 1)
 
+	# --- Grafikqualität: nur von Godot 4.7 unterstützte Renderer-Optionen ---
+	var insert_at := scale_row.get_index() + 1
+	var aa_row := _make_row("Antialiasing", "settings.graphics.antialiasing")
+	msaa_opt = OptionButton.new()
+	msaa_opt.custom_minimum_size = Vector2(118, 34)
+	_add_graphics_options(msaa_opt, MSAA_VALUES,
+		["settings.graphics.off", "settings.graphics.2x", "settings.graphics.4x", "settings.graphics.8x"],
+		["Aus", "2×", "4×", "8×"])
+	aa_row.add_child(msaa_opt)
+	screen_aa_opt = OptionButton.new()
+	screen_aa_opt.custom_minimum_size = Vector2(118, 34)
+	_add_graphics_options(screen_aa_opt, SCREEN_AA_VALUES,
+		["settings.graphics.off", "settings.graphics.fxaa", "settings.graphics.smaa"],
+		["Aus", "FXAA", "SMAA"])
+	aa_row.add_child(screen_aa_opt)
+	vbox.add_child(aa_row)
+	vbox.move_child(aa_row, insert_at)
+
+	var scaling_row := _make_row("3D-Upscaling / Skalierung", "settings.graphics.upscaling_scale")
+	scaling_mode_opt = OptionButton.new()
+	scaling_mode_opt.custom_minimum_size = Vector2(130, 34)
+	_add_graphics_options(scaling_mode_opt, SCALING_MODE_VALUES,
+		["settings.graphics.nearest", "settings.graphics.bilinear", "settings.graphics.fsr", "settings.graphics.fsr2"],
+		["Nearest", "Bilinear", "FSR 1", "FSR 2.2"])
+	scaling_row.add_child(scaling_mode_opt)
+	render_scale_slider = HSlider.new()
+	render_scale_slider.min_value = RENDER_SCALE_MIN
+	render_scale_slider.max_value = RENDER_SCALE_MAX
+	render_scale_slider.step = 0.05
+	render_scale_slider.custom_minimum_size = Vector2(90, 24)
+	render_scale_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scaling_row.add_child(render_scale_slider)
+	render_scale_value_lbl = _make_value_label()
+	scaling_row.add_child(render_scale_value_lbl)
+	vbox.add_child(scaling_row)
+	vbox.move_child(scaling_row, insert_at + 1)
+
 	# --- Farbfilter (Farbenblindheit) ---
 	var cb_row := _make_row("Farbfilter", "settings.colorblind")
 	colorblind_opt = OptionButton.new()
@@ -305,7 +379,7 @@ func _inject_extra_options() -> void:
 	colorblind_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cb_row.add_child(colorblind_opt)
 	vbox.add_child(cb_row)
-	vbox.move_child(cb_row, scale_row.get_index() + 1)
+	vbox.move_child(cb_row, scaling_row.get_index() + 1)
 
 	# --- Untertitel ---
 	var sub_row := _make_row("Untertitel", "settings.subtitles")
@@ -328,7 +402,7 @@ func _inject_extra_options() -> void:
 	vbox.add_child(dirty_lbl)
 	vbox.move_child(dirty_lbl, rm_row.get_index() + 1)
 
-	_extra_rows = [master_row, wm_row, bright_row, scale_row, cb_row, sub_row, rm_row]
+	_extra_rows = [master_row, wm_row, bright_row, scale_row, aa_row, scaling_row, cb_row, sub_row, rm_row]
 
 	# --- Reset-Button in die Buttons-Zeile ---
 	if buttons_box:
@@ -348,8 +422,10 @@ func _connect_live_preview() -> void:
 
 	# Generisches Dirty-Tracking für alle übrigen (nicht live-vorschaubaren) Controls
 	for c in [language_opt, monitor_opt, resolution_opt, window_mode_opt,
-			vsync_chk, subtitles_chk, reduce_motion_chk]:
+			vsync_chk, subtitles_chk, reduce_motion_chk, msaa_opt, screen_aa_opt,
+			scaling_mode_opt]:
 		_connect_dirty_signal(c)
+	render_scale_slider.value_changed.connect(func(_v): _set_dirty(true))
 	sens_slider.value_changed.connect(func(_v): _set_dirty(true))
 
 
@@ -411,6 +487,10 @@ func _load_settings() -> void:
 	colorblind_opt.select(SaveManager.get_setting("colorblind_mode", DEFAULT_COLORBLIND_MODE))
 	subtitles_chk.button_pressed      = SaveManager.get_setting("subtitles_enabled", true)
 	reduce_motion_chk.button_pressed  = SaveManager.get_setting("reduce_motion", false)
+	_select_option_id(msaa_opt, int(SaveManager.get_setting("graphics_msaa_3d", _graphics_defaults["msaa"])))
+	_select_option_id(screen_aa_opt, int(SaveManager.get_setting("graphics_screen_aa", _graphics_defaults["screen_aa"])))
+	_select_option_id(scaling_mode_opt, int(SaveManager.get_setting("graphics_scaling_mode", _graphics_defaults["scaling_mode"])))
+	render_scale_slider.value = clampf(float(SaveManager.get_setting("graphics_render_scale", _graphics_defaults["render_scale"])), RENDER_SCALE_MIN, RENDER_SCALE_MAX)
 
 	_refresh_value_labels()
 
@@ -418,6 +498,7 @@ func _load_settings() -> void:
 	_apply_master_volume(master_slider.value)
 	_apply_brightness(brightness_slider.value)
 	_apply_colorblind_filter()
+	_apply_graphics_settings()
 	var w := get_window()
 	if w:
 		w.content_scale_factor = ui_scale_slider.value
@@ -429,6 +510,8 @@ func _refresh_value_labels() -> void:
 	master_value_lbl.text     = "%d%%" % int(round(master_slider.value * 100.0))
 	brightness_value_lbl.text = "%d%%" % int(round(brightness_slider.value * 100.0))
 	ui_scale_value_lbl.text   = "%d%%" % int(round(ui_scale_slider.value * 100.0))
+	if render_scale_value_lbl:
+		render_scale_value_lbl.text = "%d%%" % int(round(render_scale_slider.value * 100.0))
 
 
 func _on_apply() -> void:
@@ -497,8 +580,13 @@ func _on_apply() -> void:
 	SaveManager.set_setting("colorblind_mode",   colorblind_opt.selected)
 	SaveManager.set_setting("subtitles_enabled", subtitles_chk.button_pressed)
 	SaveManager.set_setting("reduce_motion",     reduce_motion_chk.button_pressed)
+	SaveManager.set_setting("graphics_msaa_3d", msaa_opt.get_selected_id())
+	SaveManager.set_setting("graphics_screen_aa", screen_aa_opt.get_selected_id())
+	SaveManager.set_setting("graphics_scaling_mode", scaling_mode_opt.get_selected_id())
+	SaveManager.set_setting("graphics_render_scale", render_scale_slider.value)
 	_apply_brightness(brightness_slider.value)
 	_apply_colorblind_filter()
+	_apply_graphics_settings()
 	var w := get_window()
 	if w:
 		w.content_scale_factor = ui_scale_slider.value
@@ -510,6 +598,14 @@ func _on_apply() -> void:
 	_snapshot = _snapshot_settings()
 	_set_dirty(false)
 	settings_applied.emit()
+
+
+func _apply_graphics_settings() -> void:
+	var viewport := get_viewport()
+	viewport.msaa_3d = msaa_opt.get_selected_id()
+	viewport.screen_space_aa = screen_aa_opt.get_selected_id()
+	viewport.scaling_3d_mode = scaling_mode_opt.get_selected_id()
+	viewport.scaling_3d_scale = render_scale_slider.value
 
 
 func _on_back() -> void:
@@ -558,6 +654,10 @@ func _apply_defaults() -> void:
 	colorblind_opt.select(DEFAULT_COLORBLIND_MODE)
 	subtitles_chk.button_pressed = true
 	reduce_motion_chk.button_pressed = false
+	_select_option_id(msaa_opt, int(_graphics_defaults["msaa"]))
+	_select_option_id(screen_aa_opt, int(_graphics_defaults["screen_aa"]))
+	_select_option_id(scaling_mode_opt, int(_graphics_defaults["scaling_mode"]))
+	render_scale_slider.value = clampf(float(_graphics_defaults["render_scale"]), RENDER_SCALE_MIN, RENDER_SCALE_MAX)
 	_refresh_value_labels()
 	_restoring = false
 
@@ -582,6 +682,10 @@ func _snapshot_settings() -> Dictionary:
 		"colorblind": colorblind_opt.selected,
 		"subtitles": subtitles_chk.button_pressed,
 		"reduce_motion": reduce_motion_chk.button_pressed,
+		"graphics_msaa": msaa_opt.get_selected_id(),
+		"graphics_screen_aa": screen_aa_opt.get_selected_id(),
+		"graphics_scaling_mode": scaling_mode_opt.get_selected_id(),
+		"graphics_render_scale": render_scale_slider.value,
 	}
 
 
@@ -601,12 +705,17 @@ func _apply_snapshot(snap: Dictionary) -> void:
 	colorblind_opt.select(snap.get("colorblind", 0))
 	subtitles_chk.button_pressed     = snap.get("subtitles", true)
 	reduce_motion_chk.button_pressed = snap.get("reduce_motion", false)
+	_select_option_id(msaa_opt, int(snap.get("graphics_msaa", _graphics_defaults["msaa"])))
+	_select_option_id(screen_aa_opt, int(snap.get("graphics_screen_aa", _graphics_defaults["screen_aa"])))
+	_select_option_id(scaling_mode_opt, int(snap.get("graphics_scaling_mode", _graphics_defaults["scaling_mode"])))
+	render_scale_slider.value = clampf(float(snap.get("graphics_render_scale", _graphics_defaults["render_scale"])), RENDER_SCALE_MIN, RENDER_SCALE_MAX)
 
 	# .select()/.value= lösen nicht in jedem Fall ein Signal aus
 	# (insbesondere OptionButton.select()) — daher hier explizit erneut anwenden.
 	_apply_master_volume(master_slider.value)
 	_apply_brightness(brightness_slider.value)
 	_apply_colorblind_filter()
+	_apply_graphics_settings()
 	var w := get_window()
 	if w:
 		w.content_scale_factor = ui_scale_slider.value
@@ -769,6 +878,9 @@ func _update_texts(_l = null) -> void:
 		var lbl := row.get_child(0) as Label
 		if lbl:
 			lbl.text = _t(row.get_meta("i18n_key"), row.get_meta("fallback"))
+	_refresh_graphics_option_texts(msaa_opt)
+	_refresh_graphics_option_texts(screen_aa_opt)
+	_refresh_graphics_option_texts(scaling_mode_opt)
 
 	if reset_btn:
 		reset_btn.text = _t("settings.reset", "↺  Standard")
@@ -782,6 +894,27 @@ func _update_texts(_l = null) -> void:
 		_overlay_reset_btn.text = _t("settings.reset", "↺  Standard")
 	if _overlay_close_btn:
 		_overlay_close_btn.text = _t("settings.close", "✕  Schließen")
+
+
+func _refresh_graphics_option_texts(option: OptionButton) -> void:
+	for i in option.item_count:
+		var key := str(option.get_item_metadata(i))
+		option.set_item_text(i, _t(key, _graphics_option_fallback(key)))
+
+
+func _graphics_option_fallback(key: String) -> String:
+	match key:
+		"settings.graphics.off": return "Aus"
+		"settings.graphics.2x": return "2×"
+		"settings.graphics.4x": return "4×"
+		"settings.graphics.8x": return "8×"
+		"settings.graphics.fxaa": return "FXAA"
+		"settings.graphics.smaa": return "SMAA"
+		"settings.graphics.nearest": return "Nearest"
+		"settings.graphics.bilinear": return "Bilinear"
+		"settings.graphics.fsr": return "FSR 1"
+		"settings.graphics.fsr2": return "FSR 2.2"
+	return key
 
 
 ## Übersetzt `key` über LocaleManager, falls verfügbar; sonst/bei fehlendem
