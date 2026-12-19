@@ -54,3 +54,6 @@ jobs:
 
       - name: Tests ausführen
         run: GODOT="$RUNNER_TEMP/godot" bash tests/run_tests.sh
+
+      - name: Szenen- und ESC-Navigations-Smoke-Tests
+        run: GODOT_BIN="$RUNNER_TEMP/godot" bash scripts/test/run_headless_smoke.sh
