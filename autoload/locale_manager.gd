@@ -242,10 +242,20 @@ const _T: Dictionary = {
 	"roulette.shot_blocked": {"de": "🛡 SCHARF — die Weste fängt den Treffer ab!", "en": "🛡 LIVE — the vest absorbs the hit!", "ru": "🛡 БОЕВОЙ — бронежилет поглощает попадание!"},
 	"roulette.shot_blank": {"de": "💨 Platzpatrone", "en": "💨 Blank shell", "ru": "💨 Холостой патрон"},
 	"roulette.magazine_loaded": {"de": "🔫 Magazin geladen: %d scharf, %d Platz (%d Patronen)", "en": "🔫 Chamber loaded: %d live, %d blank (%d shells)", "ru": "🔫 Магазин заряжен: %d боевых, %d холостых (%d патронов)"},
-	"roulette.cuffed_turn": {"de": "Handschellen: Dein Zug wird ausgesetzt!", "en": "Handcuffs: your turn is skipped!", "ru": "Наручники: ваш ход пропускается!"},
-	"roulette.magnifier_live": {"de": "🔍 Lupe: Die nächste Patrone ist scharf.", "en": "🔍 Magnifier: the next shell is live.", "ru": "🔍 Лупа: следующий патрон боевой."},
-	"roulette.magnifier_blank": {"de": "🔍 Lupe: Die nächste Patrone ist eine Platzpatrone.", "en": "🔍 Magnifier: the next shell is blank.", "ru": "🔍 Лупа: следующий патрон холостой."},
-	}
+		"roulette.cuffed_turn": {"de": "Handschellen: Dein Zug wird ausgesetzt!", "en": "Handcuffs: your turn is skipped!", "ru": "Наручники: ваш ход пропускается!"},
+		"roulette.magnifier_live": {"de": "🔍 Lupe: Die nächste Patrone ist scharf.", "en": "🔍 Magnifier: the next shell is live.", "ru": "🔍 Лупа: следующий патрон боевой."},
+		"roulette.magnifier_blank": {"de": "🔍 Lupe: Die nächste Patrone ist eine Platzpatrone.", "en": "🔍 Magnifier: the next shell is blank.", "ru": "🔍 Лупа: следующий патрон холостой."},
+		"pause.title": {"de": "— P A U S E —", "en": "— P A U S E —", "ru": "— П А У З А —"},
+		"pause.online_notice": {"de": "Dein Client ist lokal pausiert; die Online-Partie läuft für andere weiter.", "en": "Your client is paused locally; the online match continues for everyone else.", "ru": "Игра приостановлена только у вас; для остальных онлайн-матч продолжается."},
+		"pause.resume": {"de": "▶   Weiterspielen", "en": "▶   Resume", "ru": "▶   Продолжить"},
+		"pause.controls": {"de": "⌨   Steuerung", "en": "⌨   Controls", "ru": "⌨   Управление"},
+		"pause.main_menu": {"de": "✕   Hauptmenü", "en": "✕   Main Menu", "ru": "✕   Главное меню"},
+		"pause.controls_title": {"de": "STEUERUNG", "en": "CONTROLS", "ru": "УПРАВЛЕНИЕ"},
+		"pause.controls_hint": {"de": "Klicke eine Taste zum Ändern  •  ESC = Abbrechen", "en": "Click a key to rebind  •  ESC = Cancel", "ru": "Нажмите клавишу для переназначения  •  ESC = отмена"},
+		"pause.action": {"de": "AKTION", "en": "ACTION", "ru": "ДЕЙСТВИЕ"},
+		"pause.key": {"de": "TASTE", "en": "KEY", "ru": "КЛАВИША"},
+		"pause.back": {"de": "◀   Zurück", "en": "◀   Back", "ru": "◀   Назад"},
+		}
 
 
 func _ready() -> void:

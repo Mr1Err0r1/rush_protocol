@@ -29,6 +29,15 @@ var _page_main: Control = null
 var _page_ctrl: Control = null
 var _kbp:       KeyBindingsPanel = null   # KeyBindingsPanel-Instanz
 var _online_notice: Label = null
+var _title_label: Label = null
+var _controls_title: Label = null
+var _controls_hint: Label = null
+var _action_label: Label = null
+var _key_label: Label = null
+var _back_button: Button = null
+var _resume_button: Button = null
+var _controls_button: Button = null
+var _menu_button: Button = null
 
 # ── Styles ────────────────────────────────────────────────────────────────────
 var _sty_panel: StyleBoxFlat
@@ -45,6 +54,8 @@ func _ready() -> void:
 	visible = false
 	_make_styles()
 	_build_ui()
+	LocaleManager.locale_changed.connect(_update_texts)
+	_update_texts()
 	EventBus.ui_open_pause.connect(_open)
 	EventBus.ui_close_pause.connect(_close)
 
@@ -102,15 +113,13 @@ func _build_ui() -> void:
 	panel.add_child(vbox)
 
 	# Titel
-	var title := Label.new()
-	title.text = "— P A U S E —"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 28)
-	title.add_theme_color_override("font_color", C_TITLE)
-	vbox.add_child(title)
+	_title_label = Label.new()
+	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title_label.add_theme_font_size_override("font_size", 28)
+	_title_label.add_theme_color_override("font_color", C_TITLE)
+	vbox.add_child(_title_label)
 	vbox.add_child(_divider(10, 16))
 	_online_notice = Label.new()
-	_online_notice.text = "Dein Client ist lokal pausiert; die Online-Partie läuft für andere weiter."
 	_online_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_online_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_online_notice.add_theme_font_size_override("font_size", 13)
@@ -135,15 +144,15 @@ func _build_main_page() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	m.add_child(v)
-	_main_btn(v, "▶   Weiterspielen",  _on_resume)
-	_main_btn(v, "⌨   Steuerung",      _show_ctrl)
-	_main_btn(v, "✕   Hauptmenü",      _on_menu)
+	_resume_button = _main_btn(v, "pause.resume", _on_resume)
+	_controls_button = _main_btn(v, "pause.controls", _show_ctrl)
+	_menu_button = _main_btn(v, "pause.main_menu", _on_menu)
 	return m
 
 
-func _main_btn(parent: Control, txt: String, cb: Callable) -> void:
+func _main_btn(parent: Control, key: String, cb: Callable) -> Button:
 	var btn := Button.new()
-	btn.text = txt
+	btn.text = LocaleManager.translate(key)
 	btn.custom_minimum_size = Vector2(0, 58)
 	btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn.add_theme_stylebox_override("normal",  _sty_btn_n)
@@ -156,6 +165,7 @@ func _main_btn(parent: Control, txt: String, cb: Callable) -> void:
 	btn.add_theme_font_size_override("font_size", 22)
 	btn.pressed.connect(cb)
 	parent.add_child(btn)
+	return btn
 
 
 func _build_ctrl_page() -> Control:
@@ -166,38 +176,34 @@ func _build_ctrl_page() -> Control:
 	m.add_child(v)
 
 	# Kopfzeile
-	var hdr := Label.new()
-	hdr.text = "STEUERUNG"
-	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hdr.add_theme_font_size_override("font_size", 17)
-	hdr.add_theme_color_override("font_color", C_TITLE)
-	v.add_child(hdr)
+	_controls_title = Label.new()
+	_controls_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_controls_title.add_theme_font_size_override("font_size", 17)
+	_controls_title.add_theme_color_override("font_color", C_TITLE)
+	v.add_child(_controls_title)
 
-	var hint := Label.new()
-	hint.text = "Klicke eine Taste zum Ändern  •  ESC = Abbrechen"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 11)
-	hint.add_theme_color_override("font_color", C_TEXT_DIM)
-	v.add_child(hint)
+	_controls_hint = Label.new()
+	_controls_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_controls_hint.add_theme_font_size_override("font_size", 11)
+	_controls_hint.add_theme_color_override("font_color", C_TEXT_DIM)
+	v.add_child(_controls_hint)
 
 	v.add_child(_divider(4, 6))
 
 	# Spalten-Labels
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 0)
-	var ca := Label.new()
-	ca.text = "AKTION"
-	ca.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ca.add_theme_font_size_override("font_size", 11)
-	ca.add_theme_color_override("font_color", C_TEXT_DIM)
-	cols.add_child(ca)
-	var ct := Label.new()
-	ct.text = "TASTE"
-	ct.custom_minimum_size = Vector2(180, 0)
-	ct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ct.add_theme_font_size_override("font_size", 11)
-	ct.add_theme_color_override("font_color", C_TEXT_DIM)
-	cols.add_child(ct)
+	_action_label = Label.new()
+	_action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_action_label.add_theme_font_size_override("font_size", 11)
+	_action_label.add_theme_color_override("font_color", C_TEXT_DIM)
+	cols.add_child(_action_label)
+	_key_label = Label.new()
+	_key_label.custom_minimum_size = Vector2(180, 0)
+	_key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_key_label.add_theme_font_size_override("font_size", 11)
+	_key_label.add_theme_color_override("font_color", C_TEXT_DIM)
+	cols.add_child(_key_label)
 	v.add_child(cols)
 
 	# Scroll + KeyBindingsPanel
@@ -213,18 +219,17 @@ func _build_ctrl_page() -> Control:
 	v.add_child(_divider(4, 4))
 
 	# Zurück
-	var back := Button.new()
-	back.text = "◀   Zurück"
-	back.custom_minimum_size = Vector2(0, 44)
-	back.add_theme_stylebox_override("normal",  _sty_btn_n)
-	back.add_theme_stylebox_override("hover",   _sty_btn_h)
-	back.add_theme_stylebox_override("pressed", _sty_btn_p)
-	back.add_theme_stylebox_override("focus",   _sty_btn_h)
-	back.add_theme_color_override("font_color",         C_TEXT)
-	back.add_theme_color_override("font_hover_color",   Color.WHITE)
-	back.add_theme_font_size_override("font_size", 15)
-	back.pressed.connect(_show_main)
-	v.add_child(back)
+	_back_button = Button.new()
+	_back_button.custom_minimum_size = Vector2(0, 44)
+	_back_button.add_theme_stylebox_override("normal",  _sty_btn_n)
+	_back_button.add_theme_stylebox_override("hover",   _sty_btn_h)
+	_back_button.add_theme_stylebox_override("pressed", _sty_btn_p)
+	_back_button.add_theme_stylebox_override("focus",   _sty_btn_h)
+	_back_button.add_theme_color_override("font_color",         C_TEXT)
+	_back_button.add_theme_color_override("font_hover_color",   Color.WHITE)
+	_back_button.add_theme_font_size_override("font_size", 15)
+	_back_button.pressed.connect(_show_main)
+	v.add_child(_back_button)
 
 	return m
 
@@ -253,6 +258,21 @@ func _show_ctrl() -> void:
 	_page_main.visible = false
 	_page_ctrl.visible = true
 	_kbp.refresh()   # Immer frisch lesen (sprint/jump kommen erst nach PlayerController._ready)
+
+
+func _update_texts(_locale: String = "") -> void:
+	if _title_label == null:
+		return
+	_title_label.text = LocaleManager.translate("pause.title")
+	_online_notice.text = LocaleManager.translate("pause.online_notice")
+	_controls_title.text = LocaleManager.translate("pause.controls_title")
+	_controls_hint.text = LocaleManager.translate("pause.controls_hint")
+	_action_label.text = LocaleManager.translate("pause.action")
+	_key_label.text = LocaleManager.translate("pause.key")
+	_back_button.text = LocaleManager.translate("pause.back")
+	_resume_button.text = LocaleManager.translate("pause.resume")
+	_controls_button.text = LocaleManager.translate("pause.controls")
+	_menu_button.text = LocaleManager.translate("pause.main_menu")
 
 
 # ── Aktionen ─────────────────────────────────────────────────────────────────
